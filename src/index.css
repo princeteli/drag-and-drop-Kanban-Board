@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+
+*{
+    color:white;
+    background-color: black;
+}
+
+.mainBackgroundColor {
+  background-color: #0D1117;
+}
+.columnBackgroundColor {
+  color: #161C22;
+}
