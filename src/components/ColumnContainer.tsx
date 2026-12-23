@@ -1,8 +1,8 @@
-import { useSortable } from "@dnd-kit/sortable";
+import { SortableContext, useSortable } from "@dnd-kit/sortable";
 import TrashIcon from "../icons/TrashIcon";
 import type { Column, Id, Task } from "../types";
 import { CSS } from "@dnd-kit/utilities";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import PlusIcon from "../icons/PlusIcon";
 import TaskCard from "./TaskCard";
 
@@ -26,6 +26,8 @@ const ColumnContainer = ({
   updateTask,
 }: Props) => {
   const [editMode, setEditMOde] = useState(false);
+
+  const tasksIds = useMemo(() => tasks.map((task) => task.id), [tasks]);
 
   const {
     setNodeRef,
@@ -149,9 +151,13 @@ const ColumnContainer = ({
 
       {/* Column task container */}
       <div className="flex flex-grow flex-col overflow-y-auto overflow-x-hidden">
+          <SortableContext items={tasksIds}>
+
         {tasks.map((task) => (
+        
           <TaskCard  deleteTask={deleteTask} updateTask={updateTask} key={task.id} task={task} />
         ))}
+        </SortableContext>
       </div>
       {/* column footer  */}
       <button
