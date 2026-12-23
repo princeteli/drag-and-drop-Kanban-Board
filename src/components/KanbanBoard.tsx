@@ -27,10 +27,10 @@ const KanbanBoard = () => {
   const createTask = (columnId: Id) => {
     const taskToAdd: Task = {
       id: generateId(),
-      columnId: columnId,
+      columnId,
       content: `Task ${tasks.length + 1}`,
     };
-    setTasks([...tasks, taskToAdd]);
+    setTasks((prev) => [...prev, taskToAdd]);
   };
 
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
@@ -48,7 +48,7 @@ const KanbanBoard = () => {
       title: `Column ${columns.length + 1}`,
     };
 
-    setColumns([...columns, columnToAdd]);
+    setColumns((prev) => [...prev, columnToAdd]);
   };
 
   const deleteTask = (taskId: Id) => {
@@ -83,7 +83,6 @@ const KanbanBoard = () => {
   };
 
   const onDragStart = (event: DragStartEvent) => {
-    console.log(event);
     if (event.active.data.current?.type === "Column") {
       setActiveColumn(event.active.data.current.column);
       return;
@@ -101,13 +100,16 @@ const KanbanBoard = () => {
     const { active, over } = event;
     if (!over) return;
 
+    const isActiveColumn = active.data.current?.type === "Column";
+    if (!isActiveColumn) return;
+
     const activeColumnId = active.id;
     const overColumnId = over.id;
 
     if (activeColumnId === overColumnId) return;
 
     setColumns((columns) => {
-      const ativeColumnIndex = columns.findIndex(
+      const activeColumnIndex = columns.findIndex(
         (col) => col.id === activeColumnId,
       );
 
@@ -115,7 +117,9 @@ const KanbanBoard = () => {
         (col) => col.id === overColumnId,
       );
 
-      return arrayMove(columns, ativeColumnIndex, overColumnIndex);
+      if (activeColumnIndex === -1 || overColumnIndex === -1) return columns;
+
+      return arrayMove(columns, activeColumnIndex, overColumnIndex);
     });
   };
 
@@ -131,39 +135,48 @@ const KanbanBoard = () => {
     const isActiveTask = active.data.current?.type === "Task";
     const isOverTask = over.data.current?.type === "Task";
 
-    if(!isActiveTask || !isOverTask) return;
+    if (!isActiveTask) return;
 
-    // i dropping a task over another task
+    // Dropping a task over another task
     if (isActiveTask && isOverTask) {
       setTasks((tasks) => {
-        const activeTaskIndex = tasks.findIndex(
-          (t) => t.id === activeId,
-        )
-        const overTaskIndex = tasks.findIndex(
-          (t) => t.id === overId,
-        );
+        const activeTaskIndex = tasks.findIndex((t) => t.id === activeId);
+        const overTaskIndex = tasks.findIndex((t) => t.id === overId);
 
-          tasks[activeTaskIndex].columnId = tasks[overTaskIndex].columnId;
-        
-        return arrayMove(tasks, activeTaskIndex, overTaskIndex);
+        if (activeTaskIndex === -1 || overTaskIndex === -1) return tasks;
+
+        const updatedTasks = [...tasks];
+        if (updatedTasks[activeTaskIndex].columnId !== updatedTasks[overTaskIndex].columnId) {
+          updatedTasks[activeTaskIndex] = {
+            ...updatedTasks[activeTaskIndex],
+            columnId: updatedTasks[overTaskIndex].columnId,
+          };
+          return arrayMove(updatedTasks, activeTaskIndex, overTaskIndex - 1 >= 0 ? overTaskIndex - 1 : 0);
+        }
+
+        return arrayMove(updatedTasks, activeTaskIndex, overTaskIndex);
       });
+      return;
     }
 
     const isOverColumn = over.data.current?.type === "Column";
 
-    // im deopping a task over a column
-    if(isActiveTask && isOverColumn) {
+    // Dropping a task over a column
+    if (isActiveTask && isOverColumn) {
       setTasks((tasks) => {
-      const activeTaskIndex = tasks.findIndex(
-          (t) => t.id === activeId,
-        )
+        const activeTaskIndex = tasks.findIndex((t) => t.id === activeId);
+        if (activeTaskIndex === -1) return tasks;
+        if (tasks[activeTaskIndex].columnId === overId) return tasks;
 
-          tasks[activeTaskIndex].columnId = overId
-        
-        return arrayMove(tasks, activeTaskIndex, activeTaskIndex);
+        const updatedTasks = [...tasks];
+        updatedTasks[activeTaskIndex] = {
+          ...updatedTasks[activeTaskIndex],
+          columnId: overId,
+        };
+
+        return arrayMove(updatedTasks, activeTaskIndex, activeTaskIndex);
       });
     }
-
   };
 
   return (
