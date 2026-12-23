@@ -25,3 +25,8 @@
 ::-webkit-scrollbar-thumb{
   @apply bg-gray-700 rounded-lg;
 }
+
+
+.task > ::-webkit-scrollbar-thumb{
+  @apply bg-sky-500 rounded-lg;
+}

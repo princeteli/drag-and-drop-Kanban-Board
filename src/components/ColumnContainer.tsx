@@ -13,6 +13,7 @@ interface Props {
   tasks: Task[];
   createTask: (columnId: Id) => void;
   deleteTask: (id: Id) => void;
+  updateTask: (taskId: Id, content: string) => void;
 }
 
 const ColumnContainer = ({
@@ -21,7 +22,8 @@ const ColumnContainer = ({
   updateColumnTitle,
   createTask,
   tasks,
-  deleteTask
+  deleteTask,
+  updateTask,
 }: Props) => {
   const [editMode, setEditMOde] = useState(false);
 
@@ -148,7 +150,7 @@ const ColumnContainer = ({
       {/* Column task container */}
       <div className="flex flex-grow flex-col overflow-y-auto overflow-x-hidden">
         {tasks.map((task) => (
-          <TaskCard deleteTask={deleteTask} key={task.id} task={task} />
+          <TaskCard  deleteTask={deleteTask} updateTask={updateTask} key={task.id} task={task} />
         ))}
       </div>
       {/* column footer  */}

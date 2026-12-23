@@ -53,6 +53,12 @@ const createTask = (columnId: Id) => {
     setTasks(updatedTasks);
   }
 
+  const updateTask = (taskId: Id, content: string) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => (task.id === taskId ? { ...task, content } : task))
+    );
+  };
+
   const generateId = () => {
     return Math.floor(Math.random() * 10001);
   };
@@ -106,6 +112,7 @@ const createTask = (columnId: Id) => {
             <SortableContext items={columnId}>
               {columns.map((column) => (
                 <ColumnContainer
+                updateTask={updateTask}
                 deleteTask={deleteTask}
                 createTask={createTask}
                 updateColumnTitle={updateColumnTitle}
@@ -129,6 +136,7 @@ const createTask = (columnId: Id) => {
           <DragOverlay>
             {activeColumn && (
               <ColumnContainer
+              updateTask={updateTask}
               deleteTask={deleteTask}
                 tasks={tasks.filter((task) => task.columnId === activeColumn.id)}
                 updateColumnTitle={updateColumnTitle}
