@@ -1,14 +1,30 @@
 import { useSortable } from "@dnd-kit/sortable";
 import TrashIcon from "../icons/TrashIcon";
-import type { Column, Id } from "../types";
+import type { Column, Id, Task } from "../types";
 import { CSS } from "@dnd-kit/utilities";
+import { useState } from "react";
+import PlusIcon from "../icons/PlusIcon";
+import TaskCard from "./TaskCard";
 
 interface Props {
   column: Column;
   deleteColumn: (id: Id) => void;
+  updateColumnTitle: (id: Id, title: string) => void;
+  tasks: Task[];
+  createTask: (columnId: Id) => void;
+  deleteTask: (id: Id) => void;
 }
 
-const ColumnContainer = ({ column, deleteColumn }: Props) => {
+const ColumnContainer = ({
+  column,
+  deleteColumn,
+  updateColumnTitle,
+  createTask,
+  tasks,
+  deleteTask
+}: Props) => {
+  const [editMode, setEditMOde] = useState(false);
+
   const {
     setNodeRef,
     attributes,
@@ -22,7 +38,9 @@ const ColumnContainer = ({ column, deleteColumn }: Props) => {
       type: "Column",
       column,
     },
+    disabled: editMode, // Disable dragging when in edit mode
   });
+
 
   const style = {
     transition,
@@ -56,7 +74,7 @@ const ColumnContainer = ({ column, deleteColumn }: Props) => {
       style={style}
       className="
     columnBackgroundColor 
-    w-[350px]
+    w-[400px]
     h-[500px]
     max-h-[500px]
     rounded-md
@@ -64,10 +82,13 @@ const ColumnContainer = ({ column, deleteColumn }: Props) => {
     flex-col
     "
     >
-      {/* Clumn title */}
+      {/* Column title */}
       <div
         {...attributes}
         {...listeners}
+        onClick={() => {
+          setEditMOde(true);
+        }}
         className="
       mainBackgroundColor
       text-md 
@@ -98,7 +119,21 @@ const ColumnContainer = ({ column, deleteColumn }: Props) => {
           >
             0
           </div>
-          {column.title}
+          {!editMode && column.title}
+          {editMode && (
+            <input
+              value={column.title}
+              onChange={(e) => updateColumnTitle(column.id, e.target.value)}
+              autoFocus
+              onBlur={() => setEditMOde(false)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                setEditMOde(false);
+              }}
+              className="bg-columnBackgroundColor text-white placeholder:text-gray-500 border border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Enter column title..."
+            />
+          )}
         </div>
         <button
           onClick={() => {
@@ -111,9 +146,20 @@ const ColumnContainer = ({ column, deleteColumn }: Props) => {
       </div>
 
       {/* Column task container */}
-      <div className="flex flex-grow">content</div>
+      <div className="flex flex-grow flex-col overflow-y-auto overflow-x-hidden">
+        {tasks.map((task) => (
+          <TaskCard deleteTask={deleteTask} key={task.id} task={task} />
+        ))}
+      </div>
       {/* column footer  */}
-      <div>Footer</div>
+      <button
+        onClick={() => {
+          createTask(column.id);
+        }}
+        className=" flex items-center justify-center gap-2 h-[60px] w-full cursor-pointer rounded-b-md mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
+      >
+        <PlusIcon /> Add Task
+      </button>
     </div>
   );
 };

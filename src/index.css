@@ -12,3 +12,16 @@
 .columnBackgroundColor {
   color: #525455;
 }
+
+::-webkit-scrollbar{
+  width: 5px;
+}
+
+::-webkit-srollbar-horizontal{
+  height: 8px;
+}
+
+
+::-webkit-scrollbar-thumb{
+  @apply bg-gray-700 rounded-lg;
+}

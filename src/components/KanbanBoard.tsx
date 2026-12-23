@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import PlusIcon from "../icons/PlusIcon";
-import type { Column, Id } from "../types";
+import type { Column, Id, Task } from "../types";
 import ColumnContainer from "./ColumnContainer";
 import {
   DndContext,
@@ -17,6 +17,20 @@ import { createPortal } from "react-dom";
 const KanbanBoard = () => {
   const [columns, setColumns] = useState<Column[]>([]);
   const columnId = useMemo(() => columns.map((col) => col.id), [columns]);
+
+
+const [tasks,setTasks] = useState<Task[]>([]);
+
+const createTask = (columnId: Id) => {
+  const taskToAdd: Task = {
+    id: generateId(),
+    columnId: columnId,
+    content: `Task ${tasks.length + 1}`,
+  };
+  setTasks([...tasks, taskToAdd]);
+}
+
+
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, {activationConstraint:{
@@ -33,6 +47,12 @@ const KanbanBoard = () => {
     setColumns([...columns, columnToAdd]);
   };
 
+
+  const deleteTask = (taskId: Id) => {
+    const updatedTasks = tasks.filter((task) => task.id !== taskId);
+    setTasks(updatedTasks);
+  }
+
   const generateId = () => {
     return Math.floor(Math.random() * 10001);
   };
@@ -40,6 +60,12 @@ const KanbanBoard = () => {
   const deleteColumn = (id: Id) => {
     const filterColumn = columns.filter((col) => col.id !== id);
     setColumns(filterColumn);
+  };
+
+  const updateColumnTitle = (id: Id, title: string) => {
+    setColumns((prevColumns) =>
+      prevColumns.map((col) => (col.id === id ? { ...col, title } : col))
+    );
   };
 
   const onDragStart = (event: DragStartEvent) => {
@@ -80,9 +106,13 @@ const KanbanBoard = () => {
             <SortableContext items={columnId}>
               {columns.map((column) => (
                 <ColumnContainer
+                deleteTask={deleteTask}
+                createTask={createTask}
+                updateColumnTitle={updateColumnTitle}
                   key={column.id}
                   column={column}
                   deleteColumn={deleteColumn}
+                  tasks={tasks.filter((task) => task.columnId === column.id)}
                 />
               ))}
             </SortableContext>
@@ -99,8 +129,12 @@ const KanbanBoard = () => {
           <DragOverlay>
             {activeColumn && (
               <ColumnContainer
+              deleteTask={deleteTask}
+                tasks={tasks.filter((task) => task.columnId === activeColumn.id)}
+                updateColumnTitle={updateColumnTitle}
                 column={activeColumn}
                 deleteColumn={deleteColumn}
+                createTask={createTask}
               />
             )}
           </DragOverlay>,
