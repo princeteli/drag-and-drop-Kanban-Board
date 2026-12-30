@@ -1,11 +1,19 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 html,
 body {
-  color: #f8fafc;
-  background-color: #0d1117;
+  color: #0f172a;
+  background-color: #f1f5f9;
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
+}
+
+html.dark,
+html.dark body {
+  color: #f8fafc;
+  background-color: #0d1117;
 }
 
 ::-webkit-scrollbar {
@@ -18,11 +26,11 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-700/80 rounded-full;
+  @apply bg-slate-300 rounded-full dark:bg-slate-700/80;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-600;
+  @apply bg-slate-400 dark:bg-slate-600;
 }
 
 .task::-webkit-scrollbar-thumb {
