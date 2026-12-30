@@ -121,7 +121,7 @@ const ColumnContainer = ({
            rounded-full
            "
           >
-            0
+            {tasks.length}
           </div>
           {!editMode && column.title}
           {editMode && (
@@ -140,7 +140,8 @@ const ColumnContainer = ({
           )}
         </div>
         <button
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             deleteColumn(column.id);
           }}
           className="stroke-gray-500 hover:stroke-red-500 hover:bg-columnBackgroundColor px-1 py-2 rounded"

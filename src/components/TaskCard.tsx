@@ -95,8 +95,8 @@ const TaskCard = ({ task, deleteTask, updateTask }: Props) => {
       </p>
       {mouseIsOver && (
         <button
-          onClick={() => {
-            // Handle delete task logic here
+          onClick={(e) => {
+            e.stopPropagation();
             deleteTask(task.id);
           }}
           className="stroke-gray-500 hover:stroke-red-500 hover:bg-columnBackgroundColor px-1 py-2 rounded ml-auto opacity-60 hover:opacity-100 transition-opacity duration-300"
