@@ -65,7 +65,7 @@ const ColumnContainer = ({
     <div
       ref={setNodeRef}
       style={style}
-      className="flex max-h-[70vh] w-full shrink-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800/90 dark:bg-[#161c22] dark:shadow-lg md:h-[calc(100vh-10rem)] md:min-h-96 md:max-h-[calc(100vh-10rem)] md:w-80 lg:w-88"
+      className="flex max-h-[70vh] w-full shrink-0 flex-col rounded-xl border-2 border-slate-300 bg-white shadow-sm dark:border dark:border-slate-800/90 dark:bg-[#161c22] dark:shadow-lg md:h-[calc(100vh-10rem)] md:min-h-96 md:max-h-[calc(100vh-10rem)] md:w-80 lg:w-88"
     >
       {/* Column title */}
       <div
@@ -74,7 +74,7 @@ const ColumnContainer = ({
         onClick={() => {
           setEditMOde(true);
         }}
-        className="flex h-14 shrink-0 cursor-grab items-center justify-between gap-2 rounded-t-xl border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 active:cursor-grabbing dark:border-slate-800 dark:bg-[#0d1117]/80 dark:text-slate-100"
+        className="flex h-14 shrink-0 cursor-grab items-center justify-between gap-2 rounded-t-xl border-b border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 active:cursor-grabbing dark:border-slate-800 dark:bg-[#0d1117]/80 dark:text-slate-100"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 px-2 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -134,7 +134,7 @@ const ColumnContainer = ({
         onClick={() => {
           createTask(column.id);
         }}
-        className="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-b-xl border-t border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-rose-600 dark:border-slate-800 dark:bg-[#0d1117]/60 dark:text-slate-300 dark:hover:bg-[#0d1117] dark:hover:text-rose-400"
+        className="flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-b-xl border-t border-slate-300 bg-slate-50 px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-rose-600 dark:border-slate-800 dark:bg-[#0d1117]/60 dark:text-slate-300 dark:hover:bg-[#0d1117] dark:hover:text-rose-400"
       >
         <PlusIcon />
         <span>Add Task</span>
