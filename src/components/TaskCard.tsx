@@ -37,7 +37,6 @@ const TaskCard = ({ task, deleteTask, updateTask }: Props) => {
 
   const toggleEditMode = () => {
     setEditMode((prev) => !prev);
-    setMouseIsOver(false); // Hide the delete button when entering edit mode
   };
 
   if (isDragging) {
@@ -45,10 +44,8 @@ const TaskCard = ({ task, deleteTask, updateTask }: Props) => {
       <div
         ref={setNodeRef}
         style={style}
-        
-        className="bg-blue-500 text-white p-3 border-2 border-[#161C22] border-1 m-2 opacity-60 cursor-grabbing rounded-md relative"
+        className="min-h-18 w-full rounded-lg border-2 border-dashed border-rose-500/70 bg-[#0d1117]/60 p-3 opacity-60 cursor-grabbing"
       />
-      
     );
   }
 
@@ -59,10 +56,11 @@ const TaskCard = ({ task, deleteTask, updateTask }: Props) => {
         style={style}
         {...attributes}
         {...listeners}
-        className=" text-md h-[60px] min-w-[50%] items-center min-h-[60px] flex text-left w-full cursor-grab rounded-md rounded-b-none p-3 border-2 border-[#161C22] m-2 hover:ring-rose-500 hover:ring-2 cursor-pointer "
+        className="min-h-18 w-full rounded-lg border border-rose-500 bg-[#0d1117] p-3 shadow-sm"
       >
         <textarea
-          className="bg-transparent w-full resize-none  rounded border-none text-white focus:outline-none"
+          className="w-full resize-none bg-transparent text-sm leading-relaxed text-white placeholder:text-slate-500 focus:outline-none"
+          rows={2}
           value={task.content}
           autoFocus
           placeholder="Enter task content here..."
@@ -71,7 +69,6 @@ const TaskCard = ({ task, deleteTask, updateTask }: Props) => {
             if (e.key === "Enter" && e.shiftKey) toggleEditMode();
           }}
           onChange={(e) => {
-            // Handle content change logic here
             updateTask(task.id, e.target.value);
           }}
         />
@@ -88,22 +85,23 @@ const TaskCard = ({ task, deleteTask, updateTask }: Props) => {
       onClick={toggleEditMode}
       onMouseEnter={() => setMouseIsOver(true)}
       onMouseLeave={() => setMouseIsOver(false)}
-      className=" text-md h-[60px] min-w-[50%] relative task items-center min-h-[60px] flex text-left w-full cursor-grab rounded-md rounded-b-none p-3 border-2 border-[#161C22] m-2 hover:ring-rose-500 hover:ring-2 cursor-pointer "
+      className="group task relative flex min-h-16 w-full cursor-grab items-start justify-between gap-2 rounded-lg border border-slate-800/90 bg-[#0d1117] p-3 text-left shadow-sm transition hover:border-rose-500/70 hover:bg-[#111720] active:cursor-grabbing"
     >
-      <p className="text-white my-auto h-[90%] w-full overflow-y-auto overflow-x--hidden whitespace-pre-wrap">
+      <p className="max-h-28 w-full overflow-y-auto wrap-break-word whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
         {task.content}
       </p>
-      {mouseIsOver && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            deleteTask(task.id);
-          }}
-          className="stroke-gray-500 hover:stroke-red-500 hover:bg-columnBackgroundColor px-1 py-2 rounded ml-auto opacity-60 hover:opacity-100 transition-opacity duration-300"
-        >
-          <TrashIcon />
-        </button>
-      )}
+      <button
+        aria-label="Delete task"
+        onClick={(e) => {
+          e.stopPropagation();
+          deleteTask(task.id);
+        }}
+        className={`shrink-0 rounded-md p-1.5 stroke-slate-400 transition hover:bg-slate-800 hover:stroke-rose-500 cursor-pointer ${
+          mouseIsOver ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
+        }`}
+      >
+        <TrashIcon />
+      </button>
     </div>
   );
 };

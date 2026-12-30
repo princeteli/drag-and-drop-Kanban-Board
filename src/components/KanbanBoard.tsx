@@ -6,6 +6,7 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -71,7 +72,13 @@ const KanbanBoard = () => {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 3,
+        distance: 5,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 150,
+        tolerance: 5,
       },
     }),
   );
@@ -214,64 +221,113 @@ const KanbanBoard = () => {
   };
 
   return (
-    <div className="m-auto flex min-h-screen  w-full items-center  overflow-x-auto overflow-y-hidden px-10 ">
-      <DndContext
-        sensors={sensors}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-        onDragOver={onDragOver}
-      >
-        <div className="m-auto flex gap-4">
-          <div className="flex gap-4">
-            <SortableContext items={columnId}>
-              {columns.map((column) => (
+    <div className="min-h-screen w-full bg-[#0d1117] text-slate-100 flex flex-col">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#0d1117]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold text-sm">
+              KB
+            </div>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+                Kanban Board
+              </h1>
+              <p className="hidden text-xs text-slate-400 sm:block">
+                {columns.length} {columns.length === 1 ? "column" : "columns"} ·{" "}
+                {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={createColumn}
+            className="flex shrink-0 items-center gap-2 rounded-lg bg-rose-500 px-3 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-rose-600 active:scale-[0.98] cursor-pointer sm:px-4 sm:text-sm"
+          >
+            <PlusIcon />
+            <span>Add Column</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Board Area */}
+      <main className="flex-1 w-full overflow-x-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-10">
+        <DndContext
+          sensors={sensors}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          onDragOver={onDragOver}
+        >
+          {columns.length === 0 ? (
+            <div className="mx-auto mt-12 flex max-w-md flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-[#161c22]/60 p-8 text-center">
+              <p className="text-base font-medium text-slate-200">
+                No columns yet
+              </p>
+              <p className="mt-1 text-sm text-slate-400">
+                Create your first column to start organizing tasks.
+              </p>
+              <button
+                onClick={createColumn}
+                className="mt-5 flex items-center gap-2 rounded-lg bg-[#0d1117] px-4 py-2.5 text-sm font-medium text-slate-100 border border-slate-700 transition hover:border-rose-500 hover:text-white cursor-pointer"
+              >
+                <PlusIcon />
+                <span>Add Column</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4 md:flex-row md:items-start">
+              <SortableContext items={columnId}>
+                {columns.map((column) => (
+                  <ColumnContainer
+                    updateTask={updateTask}
+                    deleteTask={deleteTask}
+                    createTask={createTask}
+                    updateColumnTitle={updateColumnTitle}
+                    key={column.id}
+                    column={column}
+                    deleteColumn={deleteColumn}
+                    tasks={tasks.filter((task) => task.columnId === column.id)}
+                  />
+                ))}
+              </SortableContext>
+
+              <button
+                onClick={createColumn}
+                className="flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700/80 bg-[#161c22]/50 p-4 text-sm font-medium text-slate-300 transition hover:border-rose-500 hover:bg-[#161c22] hover:text-white cursor-pointer md:w-80 lg:w-88"
+              >
+                <PlusIcon />
+                <span>Add Column</span>
+              </button>
+            </div>
+          )}
+
+          {createPortal(
+            <DragOverlay>
+              {activeColumn && (
                 <ColumnContainer
                   updateTask={updateTask}
                   deleteTask={deleteTask}
-                  createTask={createTask}
+                  tasks={tasks.filter(
+                    (task) => task.columnId === activeColumn.id,
+                  )}
                   updateColumnTitle={updateColumnTitle}
-                  key={column.id}
-                  column={column}
+                  column={activeColumn}
                   deleteColumn={deleteColumn}
-                  tasks={tasks.filter((task) => task.columnId === column.id)}
+                  createTask={createTask}
                 />
-              ))}
-            </SortableContext>
-          </div>
-          <button
-            onClick={() => createColumn()}
-            className=" flex items-center justify-center gap-2 h-15 w-87.5 min-w-87.5 cursor-pointer rounded-lg mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
-          >
-            <PlusIcon /> Add Column
-          </button>
-        </div>
-
-        {createPortal(
-          <DragOverlay>
-            {activeColumn && (
-              <ColumnContainer
-                updateTask={updateTask}
-                deleteTask={deleteTask}
-                tasks={tasks.filter(
-                  (task) => task.columnId === activeColumn.id,
-                )}
-                updateColumnTitle={updateColumnTitle}
-                column={activeColumn}
-                deleteColumn={deleteColumn}
-                createTask={createTask}
-              />
-            )}
-            {activeTask && (
-              <TaskCard
-                task={activeTask}
-                deleteTask={deleteTask}
-                updateTask={updateTask}
-              />
-            )}
-          </DragOverlay>,
-          document.body,
-        )}
-      </DndContext>
+              )}
+              {activeTask && (
+                <TaskCard
+                  task={activeTask}
+                  deleteTask={deleteTask}
+                  updateTask={updateTask}
+                />
+              )}
+            </DragOverlay>,
+            document.body,
+          )}
+        </DndContext>
+      </main>
     </div>
   );
 };

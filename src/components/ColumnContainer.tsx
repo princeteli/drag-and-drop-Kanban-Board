@@ -56,19 +56,8 @@ const ColumnContainer = ({
       <div
         ref={setNodeRef}
         style={style}
-        className="
-    columnBackgroundColor 
-    opacity-50
-    border 
-    border-white
-    w-87.5
-    h-125
-    max-h-125
-    rounded-md
-    flex
-    flex-col
-    "
-      ></div>
+        className="w-full shrink-0 rounded-xl border-2 border-dashed border-rose-500/60 bg-[#161c22]/40 h-72 md:w-80 md:h-[calc(100vh-10rem)] md:min-h-96 lg:w-88"
+      />
     );
   }
 
@@ -76,15 +65,7 @@ const ColumnContainer = ({
     <div
       ref={setNodeRef}
       style={style}
-      className="
-    columnBackgroundColor 
-    w-100
-    h-125
-    max-h-125
-    rounded-md
-    flex
-    flex-col
-    "
+      className="flex w-full shrink-0 flex-col rounded-xl border border-slate-800/90 bg-[#161c22] shadow-lg max-h-[70vh] md:w-80 md:h-[calc(100vh-10rem)] md:min-h-96 md:max-h-[calc(100vh-10rem)] lg:w-88"
     >
       {/* Column title */}
       <div
@@ -93,38 +74,15 @@ const ColumnContainer = ({
         onClick={() => {
           setEditMOde(true);
         }}
-        className="
-      mainBackgroundColor
-      text-md 
-      h-15
-      cursor-grab
-      rounded-md
-      rounded-b-none
-      p-3 
-      font-bold
-      border-columnBackgroundColor
-      border-4
-      flex
-      items-center
-      justify-between
-      "
+        className="flex h-14 shrink-0 cursor-grab items-center justify-between gap-2 rounded-t-xl border-b border-slate-800 bg-[#0d1117]/80 px-3.5 py-2.5 text-sm font-semibold text-slate-100 active:cursor-grabbing"
       >
-        <div className="flex gap-2">
-          <div
-            className="flex
-             justify-center 
-            items-center
-              bg-columnBackgroundColor
-            px-2
-            py-1
-           text-sm
-           rounded-full
-           "
-          >
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 px-2 text-xs font-medium text-slate-300">
             {tasks.length}
-          </div>
-          {!editMode && column.title}
-          {editMode && (
+          </span>
+          {!editMode ? (
+            <span className="truncate">{column.title}</span>
+          ) : (
             <input
               value={column.title}
               onChange={(e) => updateColumnTitle(column.id, e.target.value)}
@@ -134,40 +92,52 @@ const ColumnContainer = ({
                 if (e.key !== "Enter") return;
                 setEditMOde(false);
               }}
-              className="bg-columnBackgroundColor text-white placeholder:text-gray-500 border border-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-md border border-rose-500/70 bg-[#161c22] px-2 py-1 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
               placeholder="Enter column title..."
             />
           )}
         </div>
         <button
+          aria-label="Delete column"
           onClick={(e) => {
             e.stopPropagation();
             deleteColumn(column.id);
           }}
-          className="stroke-gray-500 hover:stroke-red-500 hover:bg-columnBackgroundColor px-1 py-2 rounded"
+          className="shrink-0 rounded-md p-1.5 stroke-slate-400 transition hover:bg-slate-800 hover:stroke-rose-500 cursor-pointer"
         >
           <TrashIcon />
         </button>
       </div>
 
       {/* Column task container */}
-      <div className="flex grow flex-col overflow-y-auto overflow-x-hidden">
-          <SortableContext items={tasksIds}>
-
-        {tasks.map((task) => (
-        
-          <TaskCard  deleteTask={deleteTask} updateTask={updateTask} key={task.id} task={task} />
-        ))}
+      <div className="flex grow flex-col gap-2.5 overflow-y-auto overflow-x-hidden p-3">
+        <SortableContext items={tasksIds}>
+          {tasks.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-800/80 p-4 text-center text-xs text-slate-500">
+              Drop tasks here or add one below
+            </div>
+          ) : (
+            tasks.map((task) => (
+              <TaskCard
+                deleteTask={deleteTask}
+                updateTask={updateTask}
+                key={task.id}
+                task={task}
+              />
+            ))
+          )}
         </SortableContext>
       </div>
-      {/* column footer  */}
+
+      {/* Column footer */}
       <button
         onClick={() => {
           createTask(column.id);
         }}
-        className=" flex items-center justify-center gap-2 h-15 w-full cursor-pointer rounded-b-md mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
+        className="flex h-12 shrink-0 w-full cursor-pointer items-center justify-center gap-2 rounded-b-xl border-t border-slate-800 bg-[#0d1117]/60 px-4 text-sm font-medium text-slate-300 transition hover:bg-[#0d1117] hover:text-rose-400"
       >
-        <PlusIcon /> Add Task
+        <PlusIcon />
+        <span>Add Task</span>
       </button>
     </div>
   );
