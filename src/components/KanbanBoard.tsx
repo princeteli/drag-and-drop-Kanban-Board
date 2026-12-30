@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PlusIcon from "../icons/PlusIcon";
 import type { Column, Id, Task } from "../types";
 import ColumnContainer from "./ColumnContainer";
@@ -16,13 +16,47 @@ import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import { createPortal } from "react-dom";
 import TaskCard from "./TaskCard";
 
+const COLUMNS_STORAGE_KEY = "kanban_columns";
+const TASKS_STORAGE_KEY = "kanban_tasks";
+
+const loadFromStorage = <T,>(key: string, fallback: T): T => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 const KanbanBoard = () => {
-  const [columns, setColumns] = useState<Column[]>([]);
+  const [columns, setColumns] = useState<Column[]>(() =>
+    loadFromStorage<Column[]>(COLUMNS_STORAGE_KEY, []),
+  );
   const columnId = useMemo(() => columns.map((col) => col.id), [columns]);
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
 
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks, setTasks] = useState<Task[]>(() =>
+    loadFromStorage<Task[]>(TASKS_STORAGE_KEY, []),
+  );
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(columns));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }, [columns]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+    } catch {
+      // Ignore storage quota or private mode errors
+    }
+  }, [tasks]);
 
   const createTask = (columnId: Id) => {
     const taskToAdd: Task = {
