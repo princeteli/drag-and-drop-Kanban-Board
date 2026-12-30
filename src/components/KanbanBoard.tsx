@@ -214,7 +214,7 @@ const KanbanBoard = () => {
   };
 
   return (
-    <div className="m-auto flex min-h-screen  w-full items-center  overflow-x-auto overflow-y-hidden px-[40px] ">
+    <div className="m-auto flex min-h-screen  w-full items-center  overflow-x-auto overflow-y-hidden px-10 ">
       <DndContext
         sensors={sensors}
         onDragStart={onDragStart}
@@ -240,7 +240,7 @@ const KanbanBoard = () => {
           </div>
           <button
             onClick={() => createColumn()}
-            className=" flex items-center justify-center gap-2 h-[60px] w-[350px] min-w-[350px] cursor-pointer rounded-lg mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
+            className=" flex items-center justify-center gap-2 h-15 w-87.5 min-w-87.5 cursor-pointer rounded-lg mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
           >
             <PlusIcon /> Add Column
           </button>

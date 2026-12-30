@@ -59,11 +59,11 @@ const ColumnContainer = ({
         className="
     columnBackgroundColor 
     opacity-50
-    border-1 
+    border 
     border-white
-    w-[350px]
-    h-[500px]
-    max-h-[500px]
+    w-87.5
+    h-125
+    max-h-125
     rounded-md
     flex
     flex-col
@@ -78,9 +78,9 @@ const ColumnContainer = ({
       style={style}
       className="
     columnBackgroundColor 
-    w-[400px]
-    h-[500px]
-    max-h-[500px]
+    w-100
+    h-125
+    max-h-125
     rounded-md
     flex
     flex-col
@@ -96,7 +96,7 @@ const ColumnContainer = ({
         className="
       mainBackgroundColor
       text-md 
-      h-[60px]
+      h-15
       cursor-grab
       rounded-md
       rounded-b-none
@@ -151,7 +151,7 @@ const ColumnContainer = ({
       </div>
 
       {/* Column task container */}
-      <div className="flex flex-grow flex-col overflow-y-auto overflow-x-hidden">
+      <div className="flex grow flex-col overflow-y-auto overflow-x-hidden">
           <SortableContext items={tasksIds}>
 
         {tasks.map((task) => (
@@ -165,7 +165,7 @@ const ColumnContainer = ({
         onClick={() => {
           createTask(column.id);
         }}
-        className=" flex items-center justify-center gap-2 h-[60px] w-full cursor-pointer rounded-b-md mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
+        className=" flex items-center justify-center gap-2 h-15 w-full cursor-pointer rounded-b-md mainBackgroundColor border-2 border-[#161C22] p-4 ring-rose-500 hover:ring-2"
       >
         <PlusIcon /> Add Task
       </button>
