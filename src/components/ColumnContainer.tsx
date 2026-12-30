@@ -77,9 +77,11 @@ const ColumnContainer = ({
         className="flex h-14 shrink-0 cursor-grab items-center justify-between gap-2 rounded-t-xl border-b border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 active:cursor-grabbing dark:border-slate-800 dark:bg-[#0d1117]/80 dark:text-slate-100"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 px-2 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            {tasks.length}
-          </span>
+          {tasks.length > 0 && (
+            <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 px-2 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              {tasks.length}
+            </span>
+          )}
           {!editMode ? (
             <span className="truncate">{column.title}</span>
           ) : (
